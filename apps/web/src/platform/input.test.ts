@@ -17,6 +17,15 @@ describe("isFlapKey", () => {
     expect(isFlapKey({ code: "Enter", repeat: false })).toBe(false);
     expect(isFlapKey({ code: "KeyW", repeat: false })).toBe(false);
   });
+
+  it("ignores Space typed into a form field, such as the name field", () => {
+    const input = { tagName: "INPUT" } as unknown as EventTarget;
+    const button = { tagName: "BUTTON" } as unknown as EventTarget;
+    const canvas = { tagName: "CANVAS" } as unknown as EventTarget;
+    expect(isFlapKey({ code: "Space", repeat: false, target: input })).toBe(false);
+    expect(isFlapKey({ code: "Space", repeat: false, target: button })).toBe(false);
+    expect(isFlapKey({ code: "Space", repeat: false, target: canvas })).toBe(true);
+  });
 });
 
 describe("setupInput", () => {

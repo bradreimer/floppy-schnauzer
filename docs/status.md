@@ -14,6 +14,12 @@ black WebGPU canvas, but a headed Chromium on Xvfb draws the game; see
 
 ## Completed
 
+- [#50](https://github.com/bradreimer/floppy-schnauzer/issues/50) Scores are saved on the server with a name and a UTC date and time, and
+  the game shows the top 3 this week, this year, and all time. A score that makes a list opens a
+  name field. Scores live in `/data/scores.jsonl` on a volume
+  ([ADR-005](adr/ADR-005-scores-in-a-file-on-a-volume.md)). 29 new server tests and 25 new web
+  tests. Not in a release yet.
+
 - [#48](https://github.com/bradreimer/floppy-schnauzer/issues/48) The README is for players: three screenshots, a one-command `docker run`
   install, how to play, links to the developer docs, and the license last. Docker and
   configuration moved to [Running in Docker](knowledge/running-in-docker.md).

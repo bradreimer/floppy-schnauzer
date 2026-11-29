@@ -61,6 +61,7 @@ Shown from page load until the first tap or Space press.
   the art. A test checks that the crop holds all of the art with at least 20 px of margin.
 - "Tap or press Space to start", centered at y = 480.
 - "Best: N" under the prompt, only when a saved best score is above 0.
+- The top 3 lists, from y = 270, as the [leaderboard spec](leaderboard.md) describes.
 
 ### Playing
 
@@ -76,6 +77,9 @@ Shown from page load until the first tap or Space press.
 - "NEW BEST!" in gold inside the panel when the round set a new best score.
 - "Tap or press Space to play again", centered below the panel, once a press would restart: 0.5 s
   after the round ends. Until then the panel shows alone.
+- When the score makes a top list, the name field opens below the panel, and the prompt and the
+  lists wait until it closes. Then the lists show from y = 485. See the
+  [leaderboard spec](leaderboard.md).
 
 ## Acceptance criteria
 

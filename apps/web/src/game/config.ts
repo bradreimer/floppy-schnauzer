@@ -43,3 +43,7 @@ export const RESTART_DELAY = 0.5;
 
 // Frame time
 export const MAX_FRAME_TIME = 0.05; // Longest step, in seconds, that one frame may simulate
+
+// Leaderboard. See docs/specs/leaderboard.md. The server checks the same limits.
+export const LEADERBOARD_SIZE = 3; // Entries in each of the week, year, and all-time lists
+export const MAX_NAME_LENGTH = 12; // Characters in a player's name, after trimming

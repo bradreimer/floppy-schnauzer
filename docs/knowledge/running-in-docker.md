@@ -10,7 +10,7 @@ in the [release spec](../specs/release.md).
 ## Run a published image
 
 ```bash
-docker run -d --name floppy-schnauzer -p 8080:8080 ghcr.io/bradreimer/floppy-schnauzer:latest
+docker run -d --name floppy-schnauzer -p 8080:8080 -v floppy-schnauzer-scores:/data ghcr.io/bradreimer/floppy-schnauzer:latest
 ```
 
 Then open `http://localhost:8080`. Inside the container, the server listens on port 8080. To use
@@ -45,6 +45,16 @@ Docker Compose reads these variables from `.env`. `.env.example` lists them with
 | `ASPNETCORE_ENVIRONMENT` | `Production` | The ASP.NET Core environment name: `Development` or `Production` |
 
 With `docker run`, pass a variable with `-e`, for example `-e ASPNETCORE_ENVIRONMENT=Development`.
+
+## Saved scores
+
+The server saves named scores to `/data/scores.jsonl` in the container
+([ADR-005](../adr/ADR-005-scores-in-a-file-on-a-volume.md)). The `-v floppy-schnauzer-scores:/data`
+option above keeps them in a named volume, so they survive a new container or a new image. Without
+it, Docker creates an anonymous volume, and the scores are lost when the container is removed. The
+compose file mounts a volume named `scores`.
+
+To set another path, pass `-e Scores__Path=/somewhere/scores.jsonl`.
 
 ## Health check
 

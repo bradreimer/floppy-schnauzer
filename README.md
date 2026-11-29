@@ -14,13 +14,15 @@ pass. It runs in your browser, and it's a tribute to
 - **Fair on every screen.** The game plays the same on a phone or a wide monitor, at 60 Hz or
   120 Hz.
 - **Your best score stays.** It's saved in your browser.
+- **Top scores, with your name.** Make the top 3 this week, this year, or all time, and type your
+  name to put it on the board for everyone who plays on your server.
 
 ## Install
 
 You need [Docker](https://docs.docker.com/get-started/get-docker/). Run:
 
 ```bash
-docker run -d --name floppy-schnauzer -p 8080:8080 ghcr.io/bradreimer/floppy-schnauzer:latest
+docker run -d --name floppy-schnauzer -p 8080:8080 -v floppy-schnauzer-scores:/data ghcr.io/bradreimer/floppy-schnauzer:latest
 ```
 
 Then open [http://localhost:8080](http://localhost:8080).

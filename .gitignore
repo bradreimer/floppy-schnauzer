@@ -28,3 +28,6 @@ apps/server/src/FloppySchnauzer.Api/wwwroot/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Scores saved by a local server run.
+apps/server/src/FloppySchnauzer.Api/data/

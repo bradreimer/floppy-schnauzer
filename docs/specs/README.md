@@ -60,3 +60,4 @@ None.
 | [art-and-audio-assets.md](art-and-audio-assets.md) | Every sprite and sound, with its size and use |
 | [screens.md](screens.md) | The start screen, the score, and the game-over panel |
 | [release.md](release.md) | Image tags, the publish and release workflows, and how to release |
+| [leaderboard.md](leaderboard.md) | Named scores and the top 3 this week, this year, and all time |

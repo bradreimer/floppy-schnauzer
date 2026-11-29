@@ -1,6 +1,6 @@
 import logoUrl from "../assets/logo.png";
 import { VIRTUAL_HEIGHT, VIRTUAL_WIDTH } from "../game/config";
-import type { Screen } from "./screens";
+import type { ScoreBoard, Screen } from "./screens";
 
 /** The parts of the 2D context the UI draws with, so a test can pass a recording fake. */
 export type UiContext = Pick<
@@ -40,6 +40,8 @@ const LOGO_W = 360;
 const LOGO = { w: LOGO_W, h: (LOGO_W * LOGO_CROP.h) / LOGO_CROP.w, y: 165, radius: 14 };
 const PANEL = { w: 320, h: 210, y: 190, radius: 24 };
 const PANEL_X = (VIRTUAL_WIDTH - PANEL.w) / 2;
+// The top lists: three columns, 130 px apart, starting at this y on each screen.
+const BOARD = { readyY: 270, overY: 485, columnX: [70, 200, 330], rowGap: 36, nameWidth: 124 };
 
 /** Draws the start screen, the score, and the game-over panel on the 2D UI canvas. */
 export class GameUI {
@@ -61,9 +63,15 @@ export class GameUI {
 
   draw(screen: Screen): void {
     this.ctx.clearRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
-    if (screen.kind === "ready") this.drawReady(screen.best);
-    else if (screen.kind === "playing") this.text(String(screen.score), 80, 48, "white");
-    else this.drawGameOver(screen.score, screen.best, screen.newBest, screen.canRestart);
+    if (screen.kind === "ready") {
+      this.drawReady(screen.best);
+      this.drawBoard(screen.board, BOARD.readyY);
+    } else if (screen.kind === "playing") this.text(String(screen.score), 80, 48, "white");
+    else {
+      this.drawGameOver(screen.score, screen.best, screen.newBest, screen.canRestart);
+      // While the name field is open, it sits where the lists go.
+      if (!screen.entering) this.drawBoard(screen.board, BOARD.overY);
+    }
   }
 
   private drawReady(best: number): void {
@@ -118,6 +126,49 @@ export class GameUI {
 
     if (canRestart)
       this.text("Tap or press Space to play again", PANEL.y + PANEL.h + 45, 22, "white");
+  }
+
+  /** Draws the three top lists, or "Scores unavailable" when the server can't be reached. */
+  private drawBoard(board: ScoreBoard, y: number): void {
+    if (board.kind === "loading") return;
+    if (board.kind === "unavailable") {
+      this.text("Scores unavailable", y + 20, 14, "#dfe6ff");
+      return;
+    }
+    board.columns.forEach((column, i) => {
+      const x = BOARD.columnX[i] ?? CENTER_X;
+      this.textAt(column.title, x, y, 13, "#ffd34d");
+      if (column.rows.length === 0) this.textAt("No scores yet", x, y + 24, 11, "#dfe6ff");
+      column.rows.forEach((row, r) => {
+        const rowY = y + 24 + r * BOARD.rowGap;
+        // A name is drawn as text, never as HTML, and squeezed to fit its column.
+        this.textAt(row.line, x, rowY, 14, "white", BOARD.nameWidth);
+        this.textAt(row.detail, x, rowY + 15, 11, "#dfe6ff", BOARD.nameWidth);
+      });
+    });
+  }
+
+  /** Draws bold text centered on x, with a dark outline, no wider than maxWidth. */
+  private textAt(
+    value: string,
+    x: number,
+    y: number,
+    size: number,
+    color: string,
+    maxWidth?: number
+  ): void {
+    const { ctx } = this;
+    ctx.save();
+    ctx.font = `bold ${size}px ${FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
+    ctx.strokeText(value, x, y, maxWidth);
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y, maxWidth);
+    ctx.restore();
   }
 
   /** Draws centered bold text, with a dark outline for contrast over the game, and an optional glow. */

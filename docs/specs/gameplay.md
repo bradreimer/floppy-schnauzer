@@ -43,7 +43,7 @@ each pipe I pass, so that I have a quick game that's easy to learn and hard to m
 ## Non-goals
 
 - Difficulty that rises during a round. The gap and the speed are fixed.
-- Leaderboards, accounts, or online play.
+- Accounts or online play. Named scores and the top lists are in the [leaderboard spec](leaderboard.md).
 - Sharing the best score across browsers or devices. It's kept only in the browser it was set in.
 
 ## Requirements

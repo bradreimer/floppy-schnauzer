@@ -51,3 +51,4 @@ What becomes easier or harder because of this decision?
 | [ADR-002-one-container-serves-the-built-game.md](ADR-002-one-container-serves-the-built-game.md) | One Docker image holds the server and the built game | Accepted |
 | [ADR-003-a-fixed-virtual-resolution.md](ADR-003-a-fixed-virtual-resolution.md) | The world is 400 × 700 virtual pixels, scaled to fit the window | Accepted |
 | [ADR-004-game-rules-are-pure-functions.md](ADR-004-game-rules-are-pure-functions.md) | The game rules are pure functions over a plain `GameState` | Accepted |
+| [ADR-005-scores-in-a-file-on-a-volume.md](ADR-005-scores-in-a-file-on-a-volume.md) | Scores are kept in a file on a Docker volume | Accepted |
