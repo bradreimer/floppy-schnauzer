@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { readAsset } from "../testing/png";
+import type { ScoreBoard } from "./screens";
 import { GameUI, LOGO_CROP, type UiContext } from "./ui";
 
 /** A fake 2D context that accepts every call and records the text drawn with fillText. */
@@ -18,15 +19,61 @@ function recordingContext(): { ctx: UiContext; texts: string[] } {
   return { ctx: proxy as UiContext, texts };
 }
 
+const over = {
+  kind: "over",
+  score: 3,
+  best: 9,
+  newBest: false,
+  canRestart: false,
+  entering: false,
+  board: { kind: "loading" }
+} as const;
+
 describe("GameUI", () => {
+  const lists: ScoreBoard = {
+    kind: "lists",
+    columns: [
+      { title: "THIS WEEK", rows: [{ line: "1. Rex", detail: "12 · Nov 25, 2026" }] },
+      { title: "THIS YEAR", rows: [] },
+      { title: "ALL TIME", rows: [] }
+    ]
+  };
+
+  it("draws the three top lists under the start prompt", () => {
+    const { ctx, texts } = recordingContext();
+    new GameUI(ctx).draw({ kind: "ready", best: 0, board: lists });
+    expect(texts).toEqual([
+      "Tap or press Space to start",
+      "THIS WEEK",
+      "1. Rex",
+      "12 · Nov 25, 2026",
+      "THIS YEAR",
+      "No scores yet",
+      "ALL TIME",
+      "No scores yet"
+    ]);
+  });
+
+  it("says when the scores are unavailable", () => {
+    const { ctx, texts } = recordingContext();
+    new GameUI(ctx).draw({ ...over, board: { kind: "unavailable" } });
+    expect(texts).toContain("Scores unavailable");
+  });
+
+  it("leaves the lists out while the name field is open", () => {
+    const { ctx, texts } = recordingContext();
+    new GameUI(ctx).draw({ ...over, entering: true, board: lists });
+    expect(texts).toEqual(["SCORE", "3", "BEST: 9"]);
+  });
+
   it("draws the start prompt, and the best only when there is one", () => {
     const { ctx, texts } = recordingContext();
     const ui = new GameUI(ctx);
-    ui.draw({ kind: "ready", best: 0 });
+    ui.draw({ kind: "ready", best: 0, board: { kind: "loading" } });
     expect(texts).toEqual(["Tap or press Space to start"]);
 
     texts.length = 0;
-    ui.draw({ kind: "ready", best: 12 });
+    ui.draw({ kind: "ready", best: 12, board: { kind: "loading" } });
     expect(texts).toEqual(["Tap or press Space to start", "Best: 12"]);
   });
 
@@ -39,7 +86,7 @@ describe("GameUI", () => {
   it("draws the game-over panel, with NEW BEST! only for a new best", () => {
     const { ctx, texts } = recordingContext();
     const ui = new GameUI(ctx);
-    ui.draw({ kind: "over", score: 9, best: 9, newBest: true, canRestart: true });
+    ui.draw({ ...over, score: 9, best: 9, newBest: true, canRestart: true });
     expect(texts).toEqual([
       "SCORE",
       "9",
@@ -49,13 +96,13 @@ describe("GameUI", () => {
     ]);
 
     texts.length = 0;
-    ui.draw({ kind: "over", score: 3, best: 9, newBest: false, canRestart: true });
+    ui.draw({ ...over, canRestart: true });
     expect(texts).not.toContain("NEW BEST!");
   });
 
   it("holds back the play-again prompt until a press would restart", () => {
     const { ctx, texts } = recordingContext();
-    new GameUI(ctx).draw({ kind: "over", score: 3, best: 9, newBest: false, canRestart: false });
+    new GameUI(ctx).draw(over);
     expect(texts).toEqual(["SCORE", "3", "BEST: 9"]);
   });
 });

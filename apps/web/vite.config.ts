@@ -11,7 +11,9 @@ export default defineConfig({
     host,
     port: 5173,
     strictPort: true,
-    hmr: { host: hmrHost, port: 5173 }
+    hmr: { host: hmrHost, port: 5173 },
+    // In development, the score API comes from the server: dotnet run in apps/server.
+    proxy: { "/api": "http://localhost:8080" }
   },
 
   // The build goes to dist/. The Docker image copies it into the server's wwwroot/.

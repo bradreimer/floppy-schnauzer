@@ -1,6 +1,15 @@
-/** Returns true for a key press that should flap: Space, not held down. */
-export function isFlapKey(event: Pick<KeyboardEvent, "code" | "repeat">): boolean {
-  return event.code === "Space" && !event.repeat;
+const FORM_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT", "BUTTON"]);
+
+/**
+ * Returns true for a key press that should flap: Space, not held down, and not typed into a form
+ * field such as the name field, where Space is a character or presses a button.
+ */
+export function isFlapKey(
+  event: Pick<KeyboardEvent, "code" | "repeat"> & { target?: EventTarget | null }
+): boolean {
+  if (event.code !== "Space" || event.repeat) return false;
+  const tag = (event.target as { tagName?: unknown } | null | undefined)?.tagName;
+  return !(typeof tag === "string" && FORM_TAGS.has(tag));
 }
 
 /**

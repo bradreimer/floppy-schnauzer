@@ -2,6 +2,7 @@ import { Game } from "./app";
 import { initWebGPU } from "./engine/renderer";
 import { frameTime } from "./game/frame";
 import { layOutCanvases } from "./platform/layout";
+import { NameEntry } from "./platform/name-entry";
 import { startupMessage } from "./platform/startup";
 import { GameUI } from "./platform/ui";
 
@@ -9,9 +10,12 @@ async function start() {
   const canvas = document.getElementById("game") as HTMLCanvasElement | null;
   const uiCanvas = document.getElementById("ui") as HTMLCanvasElement | null;
   const overlay = document.getElementById("overlay") as HTMLDivElement | null;
+  const form = document.getElementById("name-entry") as HTMLFormElement | null;
+  const input = document.getElementById("player-name") as HTMLInputElement | null;
+  const skip = document.getElementById("skip-name") as HTMLButtonElement | null;
 
-  if (!canvas || !uiCanvas || !overlay) {
-    console.error("Missing canvas, UI canvas, or overlay element");
+  if (!canvas || !uiCanvas || !overlay || !form || !input || !skip) {
+    console.error("Missing canvas, UI canvas, overlay, or name field element");
     return;
   }
 
@@ -24,7 +28,7 @@ async function start() {
     const { device, context, format } = await initWebGPU(canvas);
 
     // Create the game instance
-    const game = new Game(device, context, format, canvas);
+    const game = new Game(device, context, format, canvas, new NameEntry({ form, input, skip }));
 
     // Initialize game assets
     await game.init();
