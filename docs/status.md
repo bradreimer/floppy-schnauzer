@@ -7,12 +7,16 @@ Version 0.6, **Steady and shipped**: the seven work items in the
 is merged, except the play-test run ([#24](https://github.com/bradreimer/floppy-schnauzer/issues/24)) and the art prompts ([#25](https://github.com/bradreimer/floppy-schnauzer/issues/25)), which need
 the maintainer.
 
-**Still not checked in a real browser:** the WebGPU canvas is black in headless Chromium, so the
-visual changes since version 0.3 and the sound on an iPhone need the
-[play-test checklist](knowledge/play-test-checklist.md).
+**Still not checked in a real browser:** the visual changes since version 0.3 and the sound on an
+iPhone need the [play-test checklist](knowledge/play-test-checklist.md). Headless Chromium shows a
+black WebGPU canvas, but a headed Chromium on Xvfb draws the game; see
+[Screenshots](knowledge/screenshots.md).
 
 ## Completed
 
+- [#48](https://github.com/bradreimer/floppy-schnauzer/issues/48) The README is for players: three screenshots, a one-command `docker run`
+  install, how to play, links to the developer docs, and the license last. Docker and
+  configuration moved to [Running in Docker](knowledge/running-in-docker.md).
 - [#40](https://github.com/bradreimer/floppy-schnauzer/issues/40) Merges to `main` push `edge`; a `v*.*.*` tag on a commit that passed CI pushes
   that version and `latest`. `/api/health` reports the version. The first tag, `v0.6.0`, is the
   maintainer's to push.

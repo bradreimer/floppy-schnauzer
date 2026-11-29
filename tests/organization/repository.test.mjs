@@ -38,6 +38,7 @@ import {
   checkStatus,
   checkTestProjects,
   checkTextFormat,
+  checkVariablesDocumented,
   isRelativeLink,
   linkTargets,
   pngSize,
@@ -94,8 +95,15 @@ describe('secrets', () => {
 });
 
 describe('README', () => {
-  it('has the required sections and documents every variable', () => {
-    assertNoProblems(checkReadme(read('README.md'), read('.env.example')).map((p) => `README.md: ${p}`));
+  it('has the required sections, with License last', () => {
+    assertNoProblems(checkReadme(read('README.md')).map((p) => `README.md: ${p}`));
+  });
+});
+
+describe('Docker document', () => {
+  const doc = 'docs/knowledge/running-in-docker.md';
+  it('documents every variable in .env.example', () => {
+    assertNoProblems(checkVariablesDocumented(read(doc), read('.env.example')).map((p) => `${doc}: ${p}`));
   });
 });
 

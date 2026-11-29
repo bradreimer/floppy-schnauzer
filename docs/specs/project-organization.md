@@ -75,9 +75,14 @@ that the repository stays organized without me policing it.
 
 ### The README
 
-- `README.md` has the level-2 sections Play, Develop, Run in Docker, and Configuration, in that
-  order.
-- It documents, in code format, every variable in `.env.example`, including commented ones.
+- `README.md` is for players. It shows the game in screenshots, then has the level-2 sections
+  Install, Play, Documentation, and License, in that order, and License is the last section
+  ([#48](https://github.com/bradreimer/floppy-schnauzer/issues/48)). Other sections may come
+  between them.
+- Developer content, such as setup, Docker Compose, configuration, and architecture, lives in
+  `docs/` and `CONTRIBUTING.md`, and the README links to it.
+- [Running in Docker](../knowledge/running-in-docker.md) documents, in code format, every
+  variable in `.env.example`, including commented ones.
 
 ### Workflows
 

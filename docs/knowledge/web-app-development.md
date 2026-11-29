@@ -5,6 +5,19 @@ the quality gates ([#2](https://github.com/bradreimer/floppy-schnauzer/issues/2)
 2026-11-27. The checks themselves are defined in the
 [quality gates spec](../specs/quality-gates.md).
 
+## Set up
+
+You need Node.js 22 or later. The checks in `./scripts/check.sh` also need the .NET 10 SDK.
+
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
+Then open `http://localhost:5173`. Before you commit, run `./scripts/check.sh` from the
+repository root.
+
 ## Commands
 
 Run these in `apps/web`, after `npm install`:

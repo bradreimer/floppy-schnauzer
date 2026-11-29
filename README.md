@@ -1,73 +1,57 @@
 # Floppy Schnauzer
 
-A caped, goofy schnauzer flaps between pipes. Tap or click to flap, and score a point for each
-pipe you pass. The game draws with WebGPU in the browser, and a small ASP.NET Core server serves
-it from one Docker container.
+A caped, goofy schnauzer flaps between pipes. Tap to flap, and score a point for every pipe you
+pass. It runs in your browser.
 
-| Part | Technology | Folder |
-| --- | --- | --- |
-| Game | TypeScript, WebGPU, and Vite | `apps/web` |
-| Server | ASP.NET Core on .NET 10 | `apps/server` |
-| Image | One Docker container | `docker` |
+<p align="center">
+  <img src="docs/knowledge/images/screenshot-ready.webp" alt="The start screen, with the logo and the schnauzer in its cape" width="240">
+  <img src="docs/knowledge/images/screenshot-playing.webp" alt="The schnauzer flying between two green pipes, with a score of 6" width="240">
+  <img src="docs/knowledge/images/screenshot-game-over.webp" alt="The game-over panel, with a score of 11 and a new best" width="240">
+</p>
+
+- **One tap to play.** Tap, click, or press Space. No sign-in, no ads.
+- **Fair on every screen.** The game plays the same on a phone or a wide monitor, at 60 Hz or
+  120 Hz.
+- **Your best score stays.** It's saved in your browser.
+
+## Install
+
+You need [Docker](https://docs.docker.com/get-started/get-docker/). Run:
+
+```bash
+docker run -d --name floppy-schnauzer -p 8080:8080 ghcr.io/bradreimer/floppy-schnauzer:latest
+```
+
+Then open [http://localhost:8080](http://localhost:8080).
+
+To stop the game, run `docker stop floppy-schnauzer`. To start it again, run
+`docker start floppy-schnauzer`.
 
 ## Play
 
-Open the game in a browser that supports WebGPU, such as a current Chrome, Edge, or Safari. Tap
-or click the game, or press Space: the first press starts a round, and each press after that
-flaps. When you hit a pipe, the ceiling, or the ground, the round ends. Press again to play
-again.
+| To | Do this |
+| --- | --- |
+| Start a round | Tap or click the game, or press Space |
+| Flap | Tap, click, or press Space again |
+| Play again | Wait half a second after the round ends, then tap or press Space |
 
-Your best score is saved in this browser, so it's still there when you come back.
+A round ends when the schnauzer hits a pipe, the ceiling, or the ground.
 
-If your browser doesn't support WebGPU, the game shows "WebGPU not supported on this
-device/browser." If anything else stops it from starting, it asks you to reload.
+The game needs a browser with WebGPU, such as a current Chrome, Edge, or Safari. If yours doesn't
+have it, the game says "WebGPU not supported on this device/browser."
 
-## Develop
+## Documentation
 
-You need Node.js 22 or later and the .NET 10 SDK.
-
-```bash
-cd apps/web
-npm install
-npm run dev
-```
-
-The development server runs at `http://localhost:5173`. To reach it from another device, set
-`VITE_HOST=0.0.0.0` and `VITE_HMR_HOST` to your machine's name.
-
-Before you commit, run every check from the repository root:
-
-```bash
-./scripts/check.sh
-```
-
-The workflow, from idea to commit, is in [CONTRIBUTING.md](CONTRIBUTING.md). The documentation
-map is in [docs/README.md](docs/README.md).
-
-## Run in Docker
-
-```bash
-cp .env.example .env
-docker compose -f docker/compose.yml --env-file .env up --build
-```
-
-Then open `http://localhost:8080`. The server answers `GET /api/health` with its status and
-version, such as `{"status":"ok","version":"dev"}`.
-Docker checks that endpoint every 30 s, so `docker ps` shows the container as `healthy` or
-`unhealthy`.
-
-Published images are at `ghcr.io/bradreimer/floppy-schnauzer`. Use a version tag such as `0.6.0`,
-or `latest` for the newest release. `edge` is the latest merge to `main`, for testing.
-
-## Configuration
-
-Docker Compose reads these variables from `.env`. `.env.example` lists them with their defaults.
-
-| Variable | Default | What it does |
-| --- | --- | --- |
-| `PORT_API` | `8080` | The port on your machine that maps to the server's port 8080 |
-| `ASPNETCORE_ENVIRONMENT` | `Production` | The ASP.NET Core environment name: `Development` or `Production` |
+| If you want to | Read |
+| --- | --- |
+| Change the port, pin a version, or build the image yourself | [Running in Docker](docs/knowledge/running-in-docker.md) |
+| Set up a development environment and run the game locally | [Web app development](docs/knowledge/web-app-development.md) |
+| Contribute a change | [Contributing](CONTRIBUTING.md) |
+| Learn how a frame is drawn with WebGPU | [Rendering pipeline](docs/knowledge/rendering-pipeline.md) |
+| Read the rules and tuning numbers | [Gameplay spec](docs/specs/gameplay.md) |
+| See what's planned | [Roadmap](docs/roadmap.md) and [status](docs/status.md) |
+| Browse everything else | [Documentation map](docs/README.md) |
 
 ## License
 
-Floppy Schnauzer is under the MIT License. See [LICENSE](LICENSE).
+Floppy Schnauzer is under the [MIT License](LICENSE).
