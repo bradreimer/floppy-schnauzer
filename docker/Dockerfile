@@ -38,6 +38,12 @@ ENV ASPNETCORE_HTTP_PORTS=8080 \
     DOTNET_EnableDiagnostics=0 \
     FLOPPY_SCHNAUZER_VERSION=$VERSION
 
+# Scores are saved to /data/scores.jsonl. Mount a volume on /data to keep them when the container
+# is replaced. See ADR-005.
+ENV Scores__Path=/data/scores.jsonl
+RUN mkdir /data && chown $APP_UID /data
+VOLUME /data
+
 WORKDIR /app
 COPY --from=build /app ./
 COPY --from=web /web/dist/ ./wwwroot/

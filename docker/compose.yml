@@ -10,4 +10,10 @@ services:
       - "${PORT_API:-8080}:8080"
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+    volumes:
+      # The saved scores. See docs/specs/leaderboard.md.
+      - scores:/data
     restart: unless-stopped
+
+volumes:
+  scores:
