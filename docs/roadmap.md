@@ -13,7 +13,8 @@ number aren't scoped yet. They become GitHub Issues when work on their version s
 | 0.3 | Fair and smooth | Fix the known defects in the [gameplay spec](specs/gameplay.md#open-questions): [#5](https://github.com/bradreimer/floppy-schnauzer/issues/5) to [#10](https://github.com/bradreimer/floppy-schnauzer/issues/10), all fixed | Each fix has a regression test (done), and the game plays the same at 60 Hz and 120 Hz (not yet checked in a real browser) |
 | 0.4 | Polish | A start screen with the logo and a game-over score panel ([#17](https://github.com/bradreimer/floppy-schnauzer/issues/17)), the best score kept between visits ([#16](https://github.com/bradreimer/floppy-schnauzer/issues/16)), and the Space key ([#15](https://github.com/bradreimer/floppy-schnauzer/issues/15)) | Each item has a test, and the three screens are checked in a screenshot |
 | 0.5 | Lean and tidy | The work items below, in order | Each item merged with its tests, and the play-test checklist run once by the maintainer |
-| 0.6 | Steady and shipped | The work items below, from the code review on 2026-11-28 | Each item merged with its tests, and a first tagged release |
+| 0.6 | Steady and shipped | The work items below, from the code review on 2026-11-28 | Each item merged with its tests. Released in 0.7.0, not tagged on its own |
+| 0.7 | Leaderboard | Named scores and the top 3 this week, this year, and all time ([#50](https://github.com/bradreimer/floppy-schnauzer/issues/50)) | Done: merged with its tests, and tagged `v0.7.0`, the first tagged release |
 
 ## Version 0.6: steady and shipped
 

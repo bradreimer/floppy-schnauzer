@@ -74,4 +74,5 @@ and roll back.
 
 ## Open questions
 
-- The first tag, `v0.6.0`, is the maintainer's to push once version 0.6 is merged.
+- Answered on 2026-11-29: the first tag is `v0.7.0`, pushed at the maintainer's request.
+  Version 0.6 was never tagged on its own.
