@@ -1,7 +1,8 @@
 # Floppy Schnauzer
 
 A caped, goofy schnauzer flaps between pipes. Tap to flap, and score a point for every pipe you
-pass. It runs in your browser.
+pass. It runs in your browser, and it's a tribute to
+[Flappy Bird](https://en.wikipedia.org/wiki/Flappy_Bird).
 
 <p align="center">
   <img src="docs/knowledge/images/screenshot-ready.webp" alt="The start screen, with the logo and the schnauzer in its cape" width="240">
@@ -51,6 +52,12 @@ have it, the game says "WebGPU not supported on this device/browser."
 | Read the rules and tuning numbers | [Gameplay spec](docs/specs/gameplay.md) |
 | See what's planned | [Roadmap](docs/roadmap.md) and [status](docs/status.md) |
 | Browse everything else | [Documentation map](docs/README.md) |
+
+## Credits
+
+Floppy Schnauzer is inspired by Flappy Bird, created by Dong Nguyen and released by .GEARS in
+2013. Its tap-to-flap play and its pipes come from that game. Floppy Schnauzer isn't affiliated
+with or endorsed by Dong Nguyen or .GEARS.
 
 ## License
 
