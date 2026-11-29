@@ -2,9 +2,10 @@
 
 ## Current milestone
 
-Version 0.6, **Steady and shipped**: the seven work items in the
-[roadmap](roadmap.md#version-06-steady-and-shipped), done one pull request at a time. Version 0.5
-is merged, except the play-test run ([#24](https://github.com/bradreimer/floppy-schnauzer/issues/24)) and the art prompts ([#25](https://github.com/bradreimer/floppy-schnauzer/issues/25)), which need
+Version 0.7, **Leaderboard**, released on 2026-11-29 as `v0.7.0`, the first tagged release. It
+holds everything below: version 0.6, **Steady and shipped**, and the leaderboard
+([#50](https://github.com/bradreimer/floppy-schnauzer/issues/50)). Version 0.6 was never tagged on its own, so
+`v0.6.0` doesn't exist. Version 0.5 is merged, except the play-test run ([#24](https://github.com/bradreimer/floppy-schnauzer/issues/24)) and the art prompts ([#25](https://github.com/bradreimer/floppy-schnauzer/issues/25)), which need
 the maintainer.
 
 **Still not checked in a real browser:** the visual changes since version 0.3 and the sound on an
@@ -18,14 +19,13 @@ black WebGPU canvas, but a headed Chromium on Xvfb draws the game; see
   the game shows the top 3 this week, this year, and all time. A score that makes a list opens a
   name field. Scores live in `/data/scores.jsonl` on a volume
   ([ADR-005](adr/ADR-005-scores-in-a-file-on-a-volume.md)). 29 new server tests and 25 new web
-  tests. Not in a release yet.
+  tests.
 
 - [#48](https://github.com/bradreimer/floppy-schnauzer/issues/48) The README is for players: three screenshots, a one-command `docker run`
   install, how to play, links to the developer docs, and the license last. Docker and
   configuration moved to [Running in Docker](knowledge/running-in-docker.md).
 - [#40](https://github.com/bradreimer/floppy-schnauzer/issues/40) Merges to `main` push `edge`; a `v*.*.*` tag on a commit that passed CI pushes
-  that version and `latest`. `/api/health` reports the version. The first tag, `v0.6.0`, is the
-  maintainer's to push.
+  that version and `latest`. `/api/health` reports the version. The first tag is `v0.7.0`.
 - [#39](https://github.com/bradreimer/floppy-schnauzer/issues/39) The page is titled "Floppy Schnauzer", with a description and a dog-head icon. A
   start-up failure says WebGPU is missing only when it is, and asks for a reload otherwise.
 - [#38](https://github.com/bradreimer/floppy-schnauzer/issues/38) Hashed files under `/assets/` are cached for a year and `index.html` is
@@ -61,7 +61,7 @@ black WebGPU canvas, but a headed Chromium on Xvfb draws the game; see
   [#10](https://github.com/bradreimer/floppy-schnauzer/issues/10) The frame time is capped at
   0.05 s, the renderer reuses one vertex buffer, the paws end the round at the ground line
   (y = 620), the parallax scrolls by `dt` and stops at game over, the first tap resumes muted
-  audio, and the wings flap at 10 frames a second. Not in a release yet.
+  audio, and the wings flap at 10 frames a second.
 - [#1](https://github.com/bradreimer/floppy-schnauzer/issues/1) The code moved to `apps/web`,
   `apps/server`, and `docker`. `apps/web/src/webgpu/` was split into `engine/`, `game/`,
   `scene/`, and `platform/`. The docs folder, the ADRs, the specs, the issue templates, and the
@@ -83,7 +83,6 @@ None.
 
 These need the maintainer:
 
-- Push the first release tag, `v0.6.0`, as the [release spec](specs/release.md) describes.
 - Run the [play-test checklist](knowledge/play-test-checklist.md) on a desktop browser and an
   iPhone, record the result here, and close [#24](https://github.com/bradreimer/floppy-schnauzer/issues/24).
 - Record the prompts for `logo.png` and the sounds: [#25](https://github.com/bradreimer/floppy-schnauzer/issues/25).
