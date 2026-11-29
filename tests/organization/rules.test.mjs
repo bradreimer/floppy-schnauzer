@@ -27,6 +27,7 @@ import {
   checkStatus,
   checkTestProjects,
   checkTextFormat,
+  checkVariablesDocumented,
   headings,
   isRelativeLink,
   linkTargets,
@@ -286,24 +287,39 @@ describe('checkTestProjects', () => {
 });
 
 describe('checkReadme', () => {
-  const env = '# The port\nPORT_API=8080\n# ASPNETCORE_URLS=x\n';
-  const readme = (titles, extra = '') => titles.map((title) => `## ${title}\n`).join('\n') + extra;
-  const all = ['Play', 'Develop', 'Run in Docker', 'Configuration'];
+  const readme = (titles) => titles.map((title) => `## ${title}\n`).join('\n');
+  const all = ['Install', 'Play', 'Documentation', 'License'];
 
-  it('passes a README with every section and variable', () => {
-    assert.deepEqual(checkReadme(readme(all, '`PORT_API` `ASPNETCORE_URLS`'), env), []);
+  it('passes a README with every section, License last', () => {
+    assert.deepEqual(checkReadme(readme(all)), []);
+  });
+
+  it('allows other sections before License', () => {
+    assert.deepEqual(checkReadme(readme(['Features', 'Install', 'Play', 'Help', 'Documentation', 'License'])), []);
   });
 
   it('rejects a missing or misordered section', () => {
-    const vars = '`PORT_API` `ASPNETCORE_URLS`';
-    assert.match(checkReadme(readme(all.slice(1), vars), env).join(), /sections must include/);
-    assert.match(checkReadme(readme([...all].reverse(), vars), env).join(), /sections must include/);
+    assert.match(checkReadme(readme(all.slice(1))).join(), /sections must include/);
+    assert.match(checkReadme(readme([...all].reverse())).join(), /sections must include/);
+  });
+
+  it('rejects a section after License', () => {
+    assert.match(checkReadme(readme([...all, 'Credits'])).join(), /License must be the last section/);
+  });
+});
+
+describe('checkVariablesDocumented', () => {
+  const env = '# The port\nPORT_API=8080\n# ASPNETCORE_URLS=x\n';
+
+  it('passes a document that names every variable', () => {
+    assert.deepEqual(checkVariablesDocumented('`PORT_API` `ASPNETCORE_URLS`', env), []);
   });
 
   it('rejects an undocumented variable, including a commented one', () => {
-    const problems = checkReadme(readme(all), env).join();
-    assert.match(problems, /variable PORT_API/);
-    assert.match(problems, /variable ASPNETCORE_URLS/);
+    assert.deepEqual(checkVariablesDocumented('PORT_API', env), [
+      "variable PORT_API isn't documented",
+      "variable ASPNETCORE_URLS isn't documented",
+    ]);
   });
 });
 
