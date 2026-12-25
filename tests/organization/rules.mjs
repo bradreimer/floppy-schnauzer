@@ -379,15 +379,22 @@ export function checkAssetTable(specMarkdown, assetFiles) {
 
 /**
  * The release workflow runs only for a version tag, refuses a commit that is off main or has no
- * passing CI run, and pushes the version and "latest", with the version passed to the build.
+ * passing CI run or a version that is already published, and pushes the version, with the version
+ * passed to the build. It moves "MAJOR.MINOR" and "latest" only for the newest release.
  */
 export function checkReleaseWorkflow(yaml) {
   const required = [
     [/tags:\s*\["v\*\.\*\.\*"\]/, 'must run only for tags that match v*.*.*'],
     [/merge-base --is-ancestor/, 'must check that the tagged commit is on main'],
     [/gh run list[\s\S]*--workflow CI[\s\S]*--status success/, 'must check that CI passed on the tagged commit'],
-    [/:\$\{\{ steps\.version\.outputs\.version \}\}/, 'must push the version tag'],
-    [/:latest/, 'must push latest'],
+    [/imagetools inspect "\$IMAGE:\$VERSION"/, 'must refuse a version that is already published'],
+    [/value=\$\{\{ steps\.version\.outputs\.version \}\}/, 'must push the version tag'],
+    [
+      /value=\$\{\{ steps\.newest\.outputs\.minor \}\},enable=\$\{\{ steps\.newest\.outputs\.newest_in_minor \}\}/,
+      'must move MAJOR.MINOR only for the newest release of that minor version',
+    ],
+    [/value=latest,enable=\$\{\{ steps\.newest\.outputs\.newest \}\}/, 'must move latest only for the newest release'],
+    [/gh release create/, 'must create the GitHub release'],
     [/VERSION=\$\{\{ steps\.version\.outputs\.version \}\}/, 'must pass the version to the build'],
   ];
   const problems = required.filter(([pattern]) => !pattern.test(yaml)).map(([, text]) => text);
@@ -397,19 +404,20 @@ export function checkReleaseWorkflow(yaml) {
 
 /**
  * The main-branch publish workflow pushes "edge" and the commit tag, never "latest", and builds
- * without pushing on a pull request.
+ * without pushing anywhere but on main.
  */
 export function checkPublishWorkflow(yaml) {
   const problems = [];
-  if (!/:edge\b/.test(yaml)) problems.push('must push edge');
-  if (!/:sha-/.test(yaml)) problems.push('must push the commit tag');
+  if (!/value=edge\b/.test(yaml)) problems.push('must push edge');
+  if (!/value=sha-/.test(yaml)) problems.push('must push the commit tag');
   if (!/VERSION=\$\{\{ steps\.version\.outputs\.version \}\}/.test(yaml)) {
     problems.push('must pass the version to the build');
   }
-  if (!/push: \$\{\{ github\.event_name != 'pull_request' \}\}/.test(yaml)) {
-    problems.push('must build without pushing on a pull request');
+  const onlyMain = /PUSH: \$\{\{ github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main' \}\}/;
+  if (!onlyMain.test(yaml) || !/push: \$\{\{ env\.PUSH \}\}/.test(yaml)) {
+    problems.push('must push only from main, and only build on a pull request');
   }
-  if (/:latest\b/.test(yaml.replace(/^\s*#.*$/gm, ''))) {
+  if (/(:|value=)latest\b/.test(yaml.replace(/^\s*#.*$/gm, ''))) {
     problems.push('must not push latest, which is for releases only');
   }
   return problems;

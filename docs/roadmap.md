@@ -15,6 +15,7 @@ number aren't scoped yet. They become GitHub Issues when work on their version s
 | 0.5 | Lean and tidy | The work items below, in order | Each item merged with its tests, and the play-test checklist run once by the maintainer |
 | 0.6 | Steady and shipped | The work items below, from the code review on 2026-11-28 | Each item merged with its tests. Released in 0.7.0, not tagged on its own |
 | 0.7 | Leaderboard | Named scores and the top 3 this week, this year, and all time ([#50](https://github.com/bradreimer/floppy-schnauzer/issues/50)) | Done: merged with its tests, and tagged `v0.7.0`, the first tagged release |
+| 0.7.1 | Predictable images | Image tags, labels, and GitHub releases ([#54](https://github.com/bradreimer/floppy-schnauzer/issues/54)) | Merged with its tests, and the Release workflow passes on `v0.7.1` |
 
 ## Version 0.6: steady and shipped
 
