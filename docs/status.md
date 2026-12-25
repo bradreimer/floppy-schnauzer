@@ -2,6 +2,9 @@
 
 ## Current milestone
 
+Version 0.7.1 is a patch release that changes how images are tagged and labeled
+([#54](https://github.com/bradreimer/floppy-schnauzer/issues/54)). The game is the same as in 0.7.0.
+
 Version 0.7, **Leaderboard**, released on 2026-11-29 as `v0.7.0`, the first tagged release. It
 holds everything below: version 0.6, **Steady and shipped**, and the leaderboard
 ([#50](https://github.com/bradreimer/floppy-schnauzer/issues/50)). Version 0.6 was never tagged on its own, so
@@ -15,6 +18,9 @@ black WebGPU canvas, but a headed Chromium on Xvfb draws the game; see
 
 ## Completed
 
+- [#54](https://github.com/bradreimer/floppy-schnauzer/issues/54) Only `main` moves `edge`. A release
+  also moves `0.7`-style tags, never moves `latest` backwards, refuses a version that is already
+  published, and creates the GitHub release. Images carry the standard OCI labels.
 - [#50](https://github.com/bradreimer/floppy-schnauzer/issues/50) Scores are saved on the server with a name and a UTC date and time, and
   the game shows the top 3 this week, this year, and all time. A score that makes a list opens a
   name field. Scores live in `/data/scores.jsonl` on a volume

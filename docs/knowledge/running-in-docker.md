@@ -20,9 +20,11 @@ Images are at `ghcr.io/bradreimer/floppy-schnauzer`, with these tags:
 
 | Tag | What it is |
 | --- | --- |
-| A version, such as `0.6.0` | That release. Use one to pin a version |
+| A version, such as `0.7.1` | That release. It never changes, so use one to pin a version |
+| A minor version, such as `0.7` | The newest patch of that version |
 | `latest` | The newest release |
 | `edge` | The latest merge to `main`, for testing |
+| `sha-<commit>` | The build of one merge to `main`, by its full commit ID |
 
 ## Build and run from source
 

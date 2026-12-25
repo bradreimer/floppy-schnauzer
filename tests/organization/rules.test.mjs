@@ -392,7 +392,11 @@ describe('checkReleaseWorkflow', () => {
     'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
     'gh run list --workflow CI --commit "$SHA" \\\n  --status success',
     'VERSION=${{ steps.version.outputs.version }}',
-    'tags: |\n  img:${{ steps.version.outputs.version }}\n  img:latest',
+    'docker buildx imagetools inspect "$IMAGE:$VERSION"',
+    'type=raw,value=${{ steps.version.outputs.version }}',
+    'type=raw,value=${{ steps.newest.outputs.minor }},enable=${{ steps.newest.outputs.newest_in_minor }}',
+    'type=raw,value=latest,enable=${{ steps.newest.outputs.newest }}',
+    'gh release create "$GITHUB_REF_NAME"',
   ].join('\n');
 
   it('passes a workflow with every safeguard', () => {
@@ -402,26 +406,36 @@ describe('checkReleaseWorkflow', () => {
   it('names each missing safeguard, and rejects a branch trigger', () => {
     assert.match(checkReleaseWorkflow(good.replace('merge-base --is-ancestor', 'true')).join(), /on main/);
     assert.match(checkReleaseWorkflow(good.replace('--status success', '')).join(), /CI passed/);
-    assert.match(checkReleaseWorkflow(good.replace('img:latest', '')).join(), /latest/);
+    assert.match(checkReleaseWorkflow(good.replace('imagetools inspect', '')).join(), /already published/);
+    assert.match(checkReleaseWorkflow(good.replace('gh release create', '')).join(), /GitHub release/);
     assert.match(checkReleaseWorkflow(good + '\n    branches: [main]').join(), /branches/);
+  });
+
+  it('rejects moving latest or the minor tag for a release that is not the newest', () => {
+    const always = (output) => good.replace(`,enable=\${{ steps.newest.outputs.${output} }}`, '');
+    assert.match(checkReleaseWorkflow(always('newest')).join(), /latest only for the newest/);
+    assert.match(checkReleaseWorkflow(always('newest_in_minor')).join(), /MAJOR\.MINOR only/);
   });
 });
 
 describe('checkPublishWorkflow', () => {
   const good = [
-    "push: ${{ github.event_name != 'pull_request' }}",
+    "PUSH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}",
+    'push: ${{ env.PUSH }}',
     'build-args: |\n  VERSION=${{ steps.version.outputs.version }}',
-    'tags: |\n  img:edge\n  img:sha-${{ github.sha }}',
+    'tags: |\n  type=raw,value=edge\n  type=raw,value=sha-${{ github.sha }}',
   ].join('\n');
 
   it('passes edge and the commit tag, and ignores a comment about latest', () => {
     assert.deepEqual(checkPublishWorkflow(good + '\n# "latest" is for releases'), []);
   });
 
-  it('rejects latest, a missing tag, and pushing from a pull request', () => {
+  it('rejects latest, a missing tag, and pushing from anywhere but main', () => {
     assert.match(checkPublishWorkflow(good + '\n  img:latest').join(), /not push latest/);
-    assert.match(checkPublishWorkflow(good.replace('img:edge', '')).join(), /push edge/);
-    assert.match(checkPublishWorkflow(good.replace('img:sha-', 'img:')).join(), /commit tag/);
-    assert.match(checkPublishWorkflow(good.replace("push: ${{ github.event_name != 'pull_request' }}", 'push: true')).join(), /pull request/);
+    assert.match(checkPublishWorkflow(good + '\n  type=raw,value=latest').join(), /not push latest/);
+    assert.match(checkPublishWorkflow(good.replace('value=edge', '')).join(), /push edge/);
+    assert.match(checkPublishWorkflow(good.replace('value=sha-', 'value=')).join(), /commit tag/);
+    assert.match(checkPublishWorkflow(good.replace('push: ${{ env.PUSH }}', 'push: true')).join(), /only from main/);
+    assert.match(checkPublishWorkflow(good.replace(" && github.ref == 'refs/heads/main'", '')).join(), /only from main/);
   });
 });

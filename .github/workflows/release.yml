@@ -2,9 +2,12 @@ name: Release
 
 # Intention: pushing a tag such as v0.6.0 publishes that version of the image, and nothing else
 # moves "latest".
-# Method: refuse a tag that isn't vMAJOR.MINOR.PATCH, that isn't on main, or whose commit has no
-# passing CI run. Then build docker/Dockerfile and push it as ":0.6.0" (the tag without the v) and
-# ":latest". The version goes into the image, where /api/health reports it.
+# Method: refuse a tag that isn't vMAJOR.MINOR.PATCH, that isn't on main, whose commit has no
+# passing CI run, or whose version is already published. Then build docker/Dockerfile and push it as
+# ":0.6.0" (the tag without the v). Move ":0.6" only if this is the newest 0.6 release, and
+# ":latest" only if it is the newest release of all, so a patch to an old version moves neither
+# backwards. The version goes into the image, where /api/health reports it. Last, create the GitHub
+# release with generated notes.
 
 on:
   push:
@@ -27,6 +30,8 @@ jobs:
     name: Check, build, and push
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      newest: ${{ steps.newest.outputs.newest }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,6 +65,23 @@ jobs:
             exit 1
           fi
 
+      - name: Compare the version with the other releases
+        id: newest
+        run: |
+          newest_tag() {
+            git tag --list "$1" --sort=-v:refname | grep -m1 -E '^v[0-9]+\.[0-9]+\.[0-9]+$'
+          }
+          minor="${GITHUB_REF_NAME%.*}"
+          newest=false
+          newest_in_minor=false
+          if [ "$(newest_tag 'v*')" = "$GITHUB_REF_NAME" ]; then newest=true; fi
+          if [ "$(newest_tag "$minor.*")" = "$GITHUB_REF_NAME" ]; then newest_in_minor=true; fi
+          {
+            echo "minor=${minor#v}"
+            echo "newest=$newest"
+            echo "newest_in_minor=$newest_in_minor"
+          } >> "$GITHUB_OUTPUT"
+
       - uses: docker/setup-buildx-action@v3
 
       - uses: docker/login-action@v3
@@ -68,6 +90,28 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Check that the version isn't published yet
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if docker buildx imagetools inspect "$IMAGE:$VERSION" > /dev/null 2>&1; then
+            echo "::error::$IMAGE:$VERSION is already published, and versions never change. Release a new version."
+            exit 1
+          fi
+
+      - name: Name the tags and labels
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=${{ steps.version.outputs.version }}
+            type=raw,value=${{ steps.newest.outputs.minor }},enable=${{ steps.newest.outputs.newest_in_minor }}
+            type=raw,value=latest,enable=${{ steps.newest.outputs.newest }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+
       - uses: docker/build-push-action@v6
         with:
           context: .
@@ -75,11 +119,28 @@ jobs:
           push: true
           build-args: |
             VERSION=${{ steps.version.outputs.version }}
-          tags: |
-            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
-            ${{ env.IMAGE }}:latest
-          labels: |
-            org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # A separate job, so only it can write to the repository, and it can run again without the image.
+  notes:
+    name: Create the GitHub release
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Create the release, unless it exists
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "The release $GITHUB_REF_NAME already exists."
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+              --generate-notes --latest=${{ needs.release.outputs.newest }}
+          fi

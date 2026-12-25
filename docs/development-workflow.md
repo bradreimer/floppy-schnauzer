@@ -54,6 +54,6 @@ The checks are defined in [specs/quality-gates.md](specs/quality-gates.md).
 ## Releases
 
 A merge to `main` pushes the Docker image as `edge` and `sha-<commit>`. Pushing a tag such as
-`v0.6.0` publishes that version and moves `latest`, after checking that the commit is on `main`
-and passed CI. A release needs its work items completed, tests passing, and documentation updated.
-The steps are in the [release spec](specs/release.md).
+`v0.6.0` publishes that version, moves `0.6` and `latest` when it's the newest, and creates the
+GitHub release, after checking that the commit is on `main` and passed CI. A release
+needs its work items completed, tests passing, and documentation updated. The steps are in the [release spec](specs/release.md).
